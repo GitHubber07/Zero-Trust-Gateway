@@ -1,0 +1,40 @@
+services:
+  gateway:
+    build: ./gateway
+    container_name: gateway_node
+    cap_add:
+      - NET_ADMIN  # Gives the container permission to use iptables firewall
+    networks:
+      fanet:
+        ipv4_address: 172.20.0.10
+
+  drone:
+    build: ./drone
+    container_name: drone_node
+    depends_on:
+      - gateway
+    volumes:
+      - drone_keys:/app/keys 
+    networks:
+      fanet:
+        ipv4_address: 172.20.0.20
+  
+  attacker:
+    build: ./attacker
+    container_name: attacker_node
+    depends_on:
+      - gateway
+    networks:
+      fanet:
+        ipv4_address: 172.20.0.30
+
+networks:
+  fanet:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16
+
+volumes:
+  drone_keys:
+    name: fanet_drone_keys
